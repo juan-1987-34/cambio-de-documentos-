@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="stylesheet" href="style_login.css" />
+  <title>CAMBIAR DE DOCUMENTO</title>
+  <style>
+    #resultado {
+      text-align: center;
+      margin-top: 20px;
+      font-weight: bold;
+      font-size: 1.1rem;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <div class="logo-ceere">
+      <img src="images/Ceere_logo.png" alt="Logo Ceere" />
+    </div>
+
+    <div class="logo">
+      <img src="images/usuario.png" alt="" />
+    </div>
+
+    <div class="title">
+      <h1>BIENVENIDO</h1>
+    </div>
+
+    <div class="subtitle">
+      <p>Cambio de documento</p>
+    </div>
+
+    <div class="DOCUMENTOM">
+      <input type="text" placeholder="DOCUMENTO MALO" id="inputDOCUMENTOM" />
+    </div>
+
+    <div class="DOCUMENTOB">
+      <input type="text" placeholder="DOCUMENTO BUENO" id="inputDOCUMENTOB" />
+    </div>
+
+    <div class="cambiar">
+      <button type="button" id="btncambiar" onclick="cambiarDocumento()">CAMBIAR</button>
+    </div>
+
+    <p id="resultado"></p>
+  </div>
+
+  <script>
+    function cambiarDocumento() {
+      const btn = document.getElementById("btncambiar");
+      const resultado = document.getElementById("resultado");
+      resultado.textContent = "";
+      resultado.style.color = "#333";
+
+      const docMaloRaw = document.getElementById("inputDOCUMENTOM").value.trim();
+      const docBuenoRaw = document.getElementById("inputDOCUMENTOB").value.trim();
+
+      const docMalo = docMaloRaw;
+      const docBueno = docBuenoRaw.replace(/\./g, ""); // SOLO se limpia el bueno
+
+
+      if (!docMalo || !docBueno) {
+        resultado.textContent = " Ambos campos son obligatorios.";
+        resultado.style.color = "red";
+        return;
+      }
+
+      // if (!/^[0-9.]+$/.test(docMalo)) {
+      //   resultado.textContent = " El documento malo solo puede contener números y puntos.";
+      //   resultado.style.color = "red";
+      //   return;
+      // }
+
+      // if (!/^\d+$/.test(docBueno)) {
+      //   resultado.textContent = " El documento bueno debe contener solo números.";
+      //   resultado.style.color = "red";
+      //   return;
+      // }
+
+      // Desactiva el botón mientras se procesa
+      btn.disabled = true;
+      btn.textContent = "Procesando...";
+
+      fetch(`http://localhost:3002/ActualizarDocumento/${encodeURIComponent(docMalo)}/${docBueno}`, {
+
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+      })
+        .then((response) => response.text().then((data) => {
+          if (!response.ok) throw new Error(data);
+          return data;
+        }))
+        .then((data) => {
+          resultado.textContent = " " + data;
+          resultado.style.color = "green";
+        })
+        .catch((error) => {
+          console.error("Error al llamar a la API:", error);
+          resultado.textContent = " " + error.message;
+          resultado.style.color = "red";
+        })
+        .finally(() => {
+          btn.disabled = false;
+          btn.textContent = "CAMBIAR";
+        });
+    }
+  </script>
+</body>
+
+</html>
